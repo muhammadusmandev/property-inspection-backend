@@ -37,6 +37,17 @@ class User extends Authenticatable
         'is_active',
         'last_login_at',
         'inspector_id',
+        'company',
+        'website',
+        'incorporation_no',
+
+        // Address details
+        'address',
+        'address_2',
+        'city',
+        'state',
+        'postal_code',
+        'country',
     ];
 
     /**
