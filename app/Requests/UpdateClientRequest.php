@@ -25,7 +25,19 @@ class UpdateClientRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($this->route('client')),
             ],
             'phone_number' => 'nullable|string|max:20|phone:AUTO',
-            'gender'       => 'required|in:male,female,other',
+            'gender'       => 'sometimes|in:male,female,other',
+            // Company details
+            'company' => 'sometimes|nullable|string|max:150',
+            'website' => 'sometimes|nullable|url|max:255',
+            'incorporation_no' => 'sometimes|nullable|string|max:100',
+            'logo' => 'sometimes|nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
+            'remove_logo' => 'sometimes|boolean',
+            'address' => 'sometimes|nullable|string|min:5|max:100',
+            'address_2' => 'sometimes|nullable|string|max:100',
+            'city' => 'sometimes|nullable|string|min:2|max:50',
+            'state' => 'sometimes|nullable|string|max:50',
+            'postal_code' => 'sometimes|nullable|string|max:20',
+            'country' => 'sometimes|nullable|string|max:100',
         ];
     }
 

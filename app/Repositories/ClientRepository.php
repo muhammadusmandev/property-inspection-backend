@@ -126,8 +126,133 @@ class ClientRepository implements ClientRepositoryContract
 
     public function update(User $client, array $data): User
     {
-        $client->update($data);
-        return $client;
+        $newLogoPath = null;
+        $oldLogoPath = null;
+
+        try {
+            DB::transaction(function () use (
+                $client,
+                $data,
+                &$newLogoPath,
+                &$oldLogoPath
+            ) {
+                // Update personal name
+                $firstName = $data['first_name']
+                    ?? $client->name;
+
+                $lastName = $data['last_name']
+                    ?? '';
+
+                if (isset($data['first_name']) || isset($data['last_name'])) {
+
+                    $existingName = explode(' ', $client->name, 2);
+
+                    $firstName = $data['first_name'] ?? $existingName[0];
+                    $lastName = $data['last_name'] ?? ($existingName[1] ?? '');
+
+                    $client->name = trim($firstName . ' ' . $lastName);
+                }
+
+                // Update other fields
+                $fields = [
+                    'email',
+                    'phone_number',
+                    'gender',
+                    'company',
+                    'website',
+                    'incorporation_no',
+                    'address',
+                    'address_2',
+                    'city',
+                    'state',
+                    'postal_code',
+                    'country',
+                ];
+
+                foreach ($fields as $field) {
+                    if (array_key_exists($field, $data)) {
+                        $client->{$field} = $field === 'phone_number' && !empty($data[$field])
+                            ? phone($data[$field])->formatE164()
+                            : $data[$field];
+                    }
+                }
+
+                $client->save();
+
+                // Find existing company logo
+                $oldLogo = $client->media()
+                    ->where('file_path', 'like', 'company_logos/%')
+                    ->first();
+
+                // Remove logo if requested
+                if (!empty($data['remove_logo'])) {
+
+                    if ($oldLogo) {
+                        $oldLogoPath = $oldLogo->file_path;
+                        $oldLogo->delete();
+                    }
+                }
+
+                // Upload new logo
+                if (
+                    !empty($data['logo']) &&
+                    $data['logo'] instanceof UploadedFile
+                ) {
+                    $file = $data['logo'];
+
+                    $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+                    $image = Image::read($file->getRealPath())
+                        ->scaleDown(width: 500, height: 500);
+
+                    $newLogoPath = 'company_logos/' . $filename;
+
+                    Storage::disk('public')->put(
+                        $newLogoPath,
+                        (string) $image->encodeByExtension(
+                            $file->getClientOriginalExtension(),
+                            quality: 90
+                        )
+                    );
+
+                    // Remove old media record
+                    if ($oldLogo) {
+                        $oldLogoPath = $oldLogo->file_path;
+                        $oldLogo->delete();
+                    }
+
+                    // Save new media record
+                    $client->media()->create([
+                        'file_path' => $newLogoPath,
+                        'original_name' => $file->getClientOriginalName(),
+                        'type' => $file->getClientMimeType(),
+                    ]);
+                }
+            });
+
+            // Delete old physical file only after successful DB transaction
+            if (
+                $oldLogoPath &&
+                $oldLogoPath !== $newLogoPath &&
+                Storage::disk('public')->exists($oldLogoPath)
+            ) {
+                Storage::disk('public')->delete($oldLogoPath);
+            }
+
+            return $client->fresh()->load('media');
+
+        } catch (\Throwable $e) {
+
+            // Remove newly uploaded file if transaction fails
+            if (
+                $newLogoPath &&
+                Storage::disk('public')->exists($newLogoPath)
+            ) {
+                Storage::disk('public')->delete($newLogoPath);
+            }
+
+            throw $e;
+        }
     }
 
     public function delete(User $client): bool
