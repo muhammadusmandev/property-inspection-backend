@@ -95,12 +95,13 @@ class User extends Authenticatable
         });
 
         static::deleting(function ($user) {
-            $media = $user->media;
-            if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
-                Storage::disk('public')->delete($media->file_path);
-            }
+            foreach ($user->media as $media) {
+                if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+                    Storage::disk('public')->delete($media->file_path);
+                }
 
-            $media->delete();
+                $media->delete();
+            }
         });
     }
 

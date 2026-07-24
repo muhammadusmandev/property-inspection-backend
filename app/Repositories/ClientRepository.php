@@ -257,7 +257,31 @@ class ClientRepository implements ClientRepositoryContract
 
     public function delete(User $client): bool
     {
-        return $client->delete();
+        return DB::transaction(function () use ($client) {
+            // Get company logo media record (single model)
+            $logo = $client->media()
+                ->where('file_path', 'like', 'company_logos/%')
+                ->first();
+
+            $logoPath = $logo?->file_path;
+
+            // Delete media database record
+            if ($logo) {
+                $logo->delete();
+            }
+
+            $deleted = $client->delete();
+
+            if ($deleted && $logoPath) {
+                DB::afterCommit(function () use ($logoPath) {
+                    if (Storage::disk('public')->exists($logoPath)) {
+                        Storage::disk('public')->delete($logoPath);
+                    }
+                });
+            }
+
+            return $deleted;
+        });
     }
 
     public function getClientProperties(int $clientId, int $perPage = 10): AnonymousResourceCollection
