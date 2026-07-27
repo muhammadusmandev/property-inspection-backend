@@ -14,8 +14,4 @@ interface ReportService
     public function showReport(int|string $id): ReportResource;
     public function updateReport(int $id, array $data): Report;
     // public function saveMedia($model, $files);
-    public function updateReportChecklist(array $data);
-    public function generateReport(int $id): Report;
-    public function checkReportStatus(int $id): array;
-    public function saveReportSignature(string $id, $data): void;
 }

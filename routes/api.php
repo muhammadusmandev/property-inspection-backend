@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Branch\BranchController;
 use App\Http\Controllers\Api\Client\ClientController;
 use App\Http\Controllers\Api\Reports\ReportController;
+use App\Http\Controllers\Api\Reports\ReportWorkflowController;
 use App\Http\Controllers\Api\Reports\ReportInspectionAreaController;
 use App\Http\Controllers\Api\Reports\ReportInspectionAreaDefectController;
 use App\Http\Controllers\Api\Reports\ReportContactController;
@@ -63,10 +64,10 @@ Route::prefix('v1')->group(function () {
         Route::post('clients/associate-property', [ClientController::class, 'associateProperty']);
         Route::post('report-inspection-areas/upload-images', [ReportInspectionAreaController::class, 'storeImages']);
         Route::post('report-inspection-area-defects/{id}', [ReportInspectionAreaDefectController::class, 'updateDefect']);
-        Route::put('update-report-inspection-checklist', [ReportController::class, 'updateCheckList']);
-        Route::put('generate-report/{id}', [ReportController::class, 'generateReport']);
-        Route::get('check-report-status/{id}', [ReportController::class, 'checkReportStatus']);
-        Route::post('save-report-signature/{id}', [ReportController::class, 'saveReportSignature']);
+        Route::put('update-report-inspection-checklist', [ReportWorkflowController::class, 'updateCheckList']);
+        Route::put('generate-report/{id}', [ReportWorkflowController::class, 'generateReport']);
+        Route::get('check-report-status/{id}', [ReportWorkflowController::class, 'checkReportStatus']);
+        Route::post('save-report-signature/{id}', [ReportWorkflowController::class, 'saveReportSignature']);
         Route::get('list-report-contacts/{id}', [ReportContactController::class, 'index']);
         Route::get('billings/show-billing-data', [BillingController::class, 'showBillingData']);
         Route::post('billings/activate-subscription', [BillingController::class, 'activateSubscription']);
