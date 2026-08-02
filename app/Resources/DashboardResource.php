@@ -27,9 +27,9 @@ class DashboardResource extends JsonResource
         $statuses = [
             'draft' => 'Draft',
             'in_progress' => 'In Progress',
-            'ready_to_send' => 'Ready to Send',
             'waiting_for_signature' => 'Waiting for Signature',
             'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
         ];
 
         // Get all report counts grouped by type and status
