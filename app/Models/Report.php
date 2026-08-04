@@ -15,9 +15,13 @@ class Report extends Model
         'title',
         'type',
         'status',
+        'workflow_step',
+        'signature_status',
+        'delivery_status',
         'notes',
         'report_date',
         'locked_at',
+        'generated_at',
         'pdf_path'
     ];
 

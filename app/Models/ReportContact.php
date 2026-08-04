@@ -14,11 +14,17 @@ class ReportContact extends Model
         'phone',
         'can_view',
         'can_sign',
+        'can_deliver',
         'signature_path',
+        'signature_status',
         'signature_data',
         'signed_at',
         'signed_by_ip',
         'signed_hash',
+        'signature_requested_at',
+        'signature_token_expires_at',
+        'email_sent_at',
+        'sms_sent_at'
     ];
 
     /**

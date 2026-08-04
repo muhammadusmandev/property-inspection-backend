@@ -14,16 +14,12 @@ return new class extends Migration
         Schema::table('report_contacts', function (Blueprint $table) {
             $table->boolean('can_deliver')->default(false)->after('can_sign');
 
-            $table->boolean('requires_signature')
-                ->default(false)
-                ->after('can_deliver');
-
             $table->enum('signature_status', [
                 'not_required',
                 'pending',
                 'signed',
                 'declined',
-            ])->default('not_required')->after('requires_signature');
+            ])->default('not_required')->after('can_deliver');
 
             $table->timestamp('signature_requested_at')->nullable();
             $table->timestamp('signature_token_expires_at')->nullable();

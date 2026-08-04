@@ -34,7 +34,9 @@ class GenerateInspectionReport implements ShouldQueue
         Report::where('id', $this->report_id)->update([
             'pdf_path' => $pdfName,
             'locked_at' => now(),
-            'status' => 'completed'
+            'generated_at' => now(),
+            'status' => 'in_progress',            // Report generated but not yet finalized
+            'workflow_step' => 'report_generated',
         ]);
     }
 }

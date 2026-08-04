@@ -62,6 +62,8 @@ class ReportService implements ReportServiceContract
         try {
 
             $data['user_id'] = auth()->id();
+            $data['status'] = 'draft';
+            $data['workflow_step'] = 'inspection_pending';
             $report = Report::create($data);
 
             if (!empty($data['template_id'])) {
@@ -138,6 +140,11 @@ class ReportService implements ReportServiceContract
 
         try {
             $report = Report::find($id);
+
+            if ($report->workflow_step !== 'inspection_pending') {
+                throw new \Exception('This report is locked and cannot be edited.');
+            }
+
             $report->update([
                 "title" => $data['title'],
                 "property_id" => $data['property_id'],

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Services\Contracts\ReportContactService as ReportContactServiceContract;
+use App\Services\Contracts\ReportWorkflowService as ReportWorkflowServiceContract;
 use App\Repositories\Contracts\ReportContactRepository as ReportContactRepositoryContract;
 use App\Resources\ReportContactResource;
 use App\Models\ReportContact;
@@ -10,10 +11,14 @@ use App\Models\ReportContact;
 class ReportContactService implements ReportContactServiceContract
 {
     protected ReportContactRepositoryContract $reportContactRepository;
+    protected ReportWorkflowServiceContract $reportWorkflowService;
 
-    public function __construct(ReportContactRepositoryContract $reportContactRepository)
-    {
+    public function __construct(
+        ReportContactRepositoryContract $reportContactRepository,
+        ReportWorkflowServiceContract $reportWorkflowService
+    ) {
         $this->reportContactRepository = $reportContactRepository;
+        $this->reportWorkflowService = $reportWorkflowService;
     }
 
     /**
@@ -34,6 +39,11 @@ class ReportContactService implements ReportContactServiceContract
     public function create(array $data)
     {
         $contact = $this->reportContactRepository->create($data);
+
+        $this->reportWorkflowService->updateSignatureRequirements(
+            $contact->report_id
+        );
+
         return new ReportContactResource($contact);
     }
 
@@ -50,6 +60,11 @@ class ReportContactService implements ReportContactServiceContract
         }
 
         $contact = $this->reportContactRepository->update($id, $data);
+
+        $this->reportWorkflowService->updateSignatureRequirements(
+            $contact->report_id
+        );
+
         return new ReportContactResource($contact);
     }
 
@@ -80,5 +95,9 @@ class ReportContactService implements ReportContactServiceContract
         }
 
         $this->reportContactRepository->delete($id);
+
+        $this->reportWorkflowService->updateSignatureRequirements(
+            $id
+        );
     }
 }

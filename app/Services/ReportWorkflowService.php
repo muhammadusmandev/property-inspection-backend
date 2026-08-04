@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\{ Report, ReportChecklistItem };
+use App\Models\{ Report, ReportChecklistItem, ReportContact };
 use App\Services\Contracts\ReportWorkflowService as ReportWorkflowServiceContract;
 use App\Jobs\GenerateInspectionReport;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,6 +26,10 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
         if ($report->user_id !== Auth::id()) {
             throw new AuthorizationException('Unauthorized access.');
         }
+
+        $report->update([
+            'status' => 'in_progress'
+        ]);
 
         ReportChecklistItem::updateOrCreate(
             [
@@ -55,8 +59,14 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
             throw new AuthorizationException('Unauthorized access.');
         }
 
-        $report->status = 'in_progress';
-        $report->update();
+        if ($report->status === 'cancelled') {
+            throw new \Exception('Cannot generate a cancelled report.');
+        }
+
+        $report->update([
+            'status' => 'in_progress',
+            'workflow_step' => 'report_locked',
+        ]);
 
         GenerateInspectionReport::dispatch($report->id);
 
@@ -81,6 +91,50 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
         }
         
         return ['status' => $report->status];
+    }
+
+    /**
+     * Update Signature Requirements (if any of one mark can_sign = true)
+     * @param int $reportId
+     * @return \App\Models\ReportContact
+     */
+    public function updateSignatureRequirements(int $reportId): Report
+    {
+        $report = Report::findOrFail($reportId);
+
+        if ($report->user_id !== Auth::id()) {
+            throw new AuthorizationException('Unauthorized access.');
+        }
+
+        $hasSigners = ReportContact::where('report_id', $reportId)
+            ->where('can_sign', true)
+            ->exists();
+
+        $report->update([
+            'signature_status' => $hasSigners
+                ? 'pending'
+                : 'not_required',
+        ]);
+
+        return $report;
+    }
+
+    // Todo: Use when email for signature send to contact
+    // Add Parameter and return type here
+    public function markSignatureRequested(int $contactId): ReportContactResource
+    {
+        $contact = $this->reportContactRepository->findById($contactId);
+
+        if (!$contact->can_sign) {
+            throw new \Exception('This contact is not required to sign.');
+        }
+
+        $contact->update([
+            'signature_status' => 'pending',
+            'signature_requested_at' => now(),
+        ]);
+
+        return new ReportContactResource($contact);
     }
 
     /**
