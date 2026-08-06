@@ -74,17 +74,16 @@ class ReportWorkflowController extends Controller
     }
 
     /**
-     * Save report Signature.
+     * Send report for Signature and Deliverable Contacts.
      * 
      * @param string $id
-     * @param SaveReportSignatureRequest $request
      * @return JsonResponse
      * 
      */
-    public function saveReportSignature(SaveReportSignatureRequest $request, string $id): JsonResponse
+    public function sendReport(string $id): JsonResponse
     {
         try {
-            $data = $this->reportWorkflowService->saveReportSignature($id, $request->validated());
+            $data = $this->reportWorkflowService->sendReport($id);
             return $this->successResponse(__('validationMessages.action_done_success'), $data);
         } catch (\Exception $e) {
             $this->logException($e, __('validationMessages.action_failed'));
@@ -93,4 +92,5 @@ class ReportWorkflowController extends Controller
             ], 500);
         }
     }
+
 }

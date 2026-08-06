@@ -22,7 +22,10 @@ class Report extends Model
         'report_date',
         'locked_at',
         'generated_at',
-        'pdf_path'
+        'pdf_path',
+        'sent_at',
+        'completed_at',
+        'cancelled_at'
     ];
 
     /**

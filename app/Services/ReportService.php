@@ -94,6 +94,10 @@ class ReportService implements ReportServiceContract
                 }
             }
 
+            // Todo: this should be here but draft also here somehow both not on one place
+            $report->status = 'in_progress';            
+            $report->update();
+
             DB::commit();
             return $report;
 

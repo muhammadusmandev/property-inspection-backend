@@ -28,6 +28,7 @@ class ReportContactUpdateRequest  extends FormRequest
             'phone'         => 'nullable|string|max:50',
             'contact_type'  => 'sometimes|string|in:landlord,tenant,co_tenant,owner,occupant,property_manager,letting_agent,estate_agent,contractor,inspector,witness,legal_representative,insurance_assessor,company_representative,emergency_contact,other',
             'can_sign'      => 'sometimes|boolean',
+            'can_deliver'      => 'sometimes|boolean',
         ];
     }
 

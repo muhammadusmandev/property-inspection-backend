@@ -67,6 +67,7 @@ Route::prefix('v1')->group(function () {
         Route::put('update-report-inspection-checklist', [ReportWorkflowController::class, 'updateCheckList']);
         Route::put('generate-report/{id}', [ReportWorkflowController::class, 'generateReport']);
         Route::get('check-report-status/{id}', [ReportWorkflowController::class, 'checkReportStatus']);
+        Route::put('send-report/{id}', [ReportWorkflowController::class, 'sendReport']);
         Route::post('save-report-signature/{id}', [ReportWorkflowController::class, 'saveReportSignature']);
         Route::get('list-report-contacts/{id}', [ReportContactController::class, 'index']);
         Route::get('billings/show-billing-data', [BillingController::class, 'showBillingData']);

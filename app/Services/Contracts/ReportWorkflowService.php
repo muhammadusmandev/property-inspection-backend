@@ -11,4 +11,5 @@ interface ReportWorkflowService
     public function generateReport(int $id): Report;
     public function checkReportStatus(int $id): array;
     public function saveReportSignature(string $id, $data): void;
+    public function sendReport(int $id): Report;
 }
