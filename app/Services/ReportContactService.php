@@ -83,6 +83,38 @@ class ReportContactService implements ReportContactServiceContract
     }
 
     /**
+     * Get report contact by Token.
+     * @param string $token
+     */
+    public function getBySignatureToken(string $token): ReportContactResource
+    {
+        $contact = ReportContact::with('report')
+        ->where('signature_token', $token)
+        ->first();
+
+        if (!$contact) {
+            throw new \Exception('Invalid signature link.');
+        }
+
+        if ($contact->signature_status === 'signed') {
+            throw new \Exception('This report has already been signed.');
+        }
+
+        if (
+            !$contact->signature_token_expires_at ||
+            now()->greaterThan($contact->signature_token_expires_at)
+        ) {
+            throw new \Exception('Signature link has expired.');
+        }
+
+        if (!$contact->can_sign || $contact->signature_status === 'declined') {
+            throw new \Exception('This contact is not eligible to sign.');
+        }
+
+        return new ReportContactResource($contact);
+    }
+
+    /**
      * Delete report contact.
      * @param int $id
      */

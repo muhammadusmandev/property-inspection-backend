@@ -34,11 +34,6 @@ class SaveReportSignatureRequest extends FormRequest
                 'email',
                 'max:200'
             ],
-            'role' => [
-                'required',
-                'string',
-                'in:landlord,tenant'
-            ],
             'signature' => [
                 'required',
                 'string',

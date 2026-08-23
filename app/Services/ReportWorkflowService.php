@@ -141,45 +141,116 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
 
     /**
      * Save report signature for different roles
-     * @param string $id
+     * @param string $token
      * @param array $data
-     * 
+     * @param string $ip
      */
-    public function saveReportSignature(string $id, $data): void
+    public function saveReportSignature(string $token, array $data, ?string $ip = null): Report
     {
-        $report = Report::Where('uuid', $id)->first();
+        return \DB::transaction(function () use ($token, $data, $ip) {
 
-        if (!$report) {
-            throw new \Exception('Report not found.');
-        }
+            $contact = ReportContact::where('signature_token', $token)
+                ->lockForUpdate()
+                ->first();
 
-        $signature = $data['signature'];
-        
-        [$meta, $imgData] = explode(',', $signature);
+            if (!$contact) {
+                throw new \Exception('Invalid signature link.');
+            }
 
-        if (str_contains($meta, 'image/png')) {
-            $extension = 'png';
-        } elseif (str_contains($meta, 'image/jpeg') || str_contains($meta, 'image/jpg')) {
-            $extension = 'jpg';
-        } else {
-            $extension = 'png';
-        }
+            if (!$contact->can_sign) {
+                throw new \Exception('This contact is not required to sign.');
+            }
 
-        $decoded = base64_decode($imgData);
+            if ($contact->signature_status === 'signed' || $contact->signed_at) {
+                throw new \Exception('This report has already been signed by this contact.');
+            }
 
-        $fileName = 'signature_' . $data['role'] . '_' . $id . '.png';
+            if ($contact->signature_status === 'declined') {
+                throw new \Exception('This contact has declined to sign.');
+            }
 
-        $filePath = 'report_signatures/' . $fileName;
+            if (
+                !$contact->signature_token_expires_at ||
+                now()->greaterThan($contact->signature_token_expires_at)
+            ) {
+                throw new \Exception('Signature link has expired.');
+            }
 
-        Storage::disk('public')->put($filePath, $decoded);
+            if (
+                strtolower(trim($contact->name)) !== strtolower(trim($data['name'])) ||
+                strtolower(trim($contact->email)) !== strtolower(trim($data['email']))
+            ) {
+                throw new \Exception('Name or email does not match the requested signer.');
+            }
 
-        if($data['role'] === "landlord"){
-            $report->landlord_signature = $filePath;
-        } else if($data['role'] === "tenant"){
-            $report->tenant_signature = $filePath;
-        }
+            $signature = $data['signature'];
 
-        $report->update();
+            [$meta, $imgData] = explode(',', $signature, 2);
+
+            $extension = str_contains($meta, 'image/jpeg') ||
+                        str_contains($meta, 'image/jpg')
+                ? 'jpg'
+                : 'png';
+
+            $decoded = base64_decode($imgData, true);
+
+            if ($decoded === false) {
+                throw new \Exception('Invalid signature image.');
+            }
+
+            $fileName = 'signature_' . $contact->uuid . '.' . $extension;
+
+            $filePath = 'report_signatures/' . $fileName;
+
+            Storage::disk('public')->put($filePath, $decoded);
+
+            $contact->update([
+                'signature_path' => $filePath,
+                'signature_data' => $signature,
+                'signature_status' => 'signed',
+                'signed_at' => now(),
+                'signed_by_ip' => $ip,
+                'signed_hash' => hash('sha256', $decoded),
+            ]);
+
+            $report = Report::where('id', $contact->report_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $signingContacts = ReportContact::where('report_id', $report->id)
+                ->where('can_sign', true)
+                ->get();
+
+            $totalSigners = $signingContacts->count();
+
+            $signedCount = $signingContacts
+                ->where('signature_status', 'signed')
+                ->count();
+
+            if ($signedCount === $totalSigners && $totalSigners > 0) {
+
+                $report->update([
+                    'signature_status' => 'completed',
+                    'status' => 'completed',
+                    'workflow_step' => 'completed',
+                    'completed_at' => now(),
+                ]);
+
+            } elseif ($signedCount > 0) {
+
+                $report->update([
+                    'signature_status' => 'partially_signed',
+                ]);
+
+            } else {
+
+                $report->update([
+                    'signature_status' => 'pending',
+                ]);
+            }
+
+            return $report->fresh();
+        });
     }
 
     public function sendReport(int $id): Report
@@ -259,7 +330,7 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
                     'signature_token' => $token,
                 ]);
 
-                $signatureUrl = rtrim(config('app.frontend_url'), '/') . '/reports/sign/' . $token;
+                $signatureUrl = rtrim(config('app.frontend_url'), '/') . '/report-signature/' . $token;
 
                 // Mail::raw(
                 //     "Hello {$contact->name},\n\nPlease review and sign your inspection report using the link below:\n\n{$signatureUrl}",

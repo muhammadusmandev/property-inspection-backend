@@ -17,6 +17,7 @@ class ReportContact extends Model
         'can_deliver',
         'signature_path',
         'signature_status',
+        'signature_token',
         'signature_data',
         'signed_at',
         'signed_by_ip',

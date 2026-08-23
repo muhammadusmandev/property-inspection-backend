@@ -95,6 +95,35 @@ class ReportContactController extends Controller
     }
 
     /**
+     * Get report contact by token.
+     * 
+     * @param int $id
+     * @return \Illuminate\Http\JsonResponse
+     * 
+     * @throws \Exception unexpected error
+     * 
+     */
+    public function getBySignatureToken(string $token): JsonResponse
+    {
+        try {
+            $data = $this->reportContactService->getBySignatureToken($token);
+            return $this->successResponse(__('validationMessages.data_fetch_success'), $data);
+
+        } catch (\Exception $e) {
+            $this->logException($e, __('validationMessages.resource_fetch_failed', ['resource' => 'Report Contact']));
+            $statusCode = match ($e->getMessage()) {
+                'Invalid signature link.' => 404,
+                'This report has already been signed.',
+                'Signature link has expired.',
+                'This contact is not eligible to sign.' => 422,
+                default => 500,
+            };
+
+            return $this->errorResponse($e->getMessage(), [], $statusCode);
+        }
+    }
+
+    /**
      * Show report contact.
      * 
      * @param int $id

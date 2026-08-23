@@ -73,6 +73,7 @@ Route::prefix('v1')->group(function () {
         Route::get('billings/show-billing-data', [BillingController::class, 'showBillingData']);
         Route::post('billings/activate-subscription', [BillingController::class, 'activateSubscription']);
         Route::get('subscriptions/status', [BillingController::class, 'subscriptionStatus']);
+        Route::get('report-contacts/signature/{token}', [ReportContactController::class, 'getBySignatureToken']);
 
         Route::prefix('settings')->group(function () {
             Route::get('/profile', [ProfileController::class, 'getProfile'])->name('settings.get_profile');
