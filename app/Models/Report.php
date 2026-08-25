@@ -23,9 +23,11 @@ class Report extends Model
         'locked_at',
         'generated_at',
         'pdf_path',
+        'signed_pdf_path',
         'sent_at',
         'completed_at',
-        'cancelled_at'
+        'cancelled_at',
+        'signed_pdf_generated_at'
     ];
 
     /**
