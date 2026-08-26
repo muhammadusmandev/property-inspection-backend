@@ -81,7 +81,21 @@ class GenerateReportService implements GenerateReportServiceContract
                     },
                     'user' => function ($query) {
                         $query->select(['id', 'name', 'email', 'phone_number']);
-                    }
+                    },
+                    'contacts' => function ($query) {
+                        $query->select([
+                            'id',
+                            'report_id',
+                            'contact_type',
+                            'name',
+                            'email',
+                            'phone',
+                            'can_sign',
+                            'signature_status',
+                            'signature_path',
+                            'signed_at',
+                        ])->orderBy('id');
+                    },
                 ])
                 ->find($report_id);
 

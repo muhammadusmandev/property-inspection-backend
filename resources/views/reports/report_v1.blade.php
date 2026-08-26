@@ -41,5 +41,6 @@
     @include('reports.partials.areas')
     @include('reports.partials.checklist')
     @include('reports.partials.standard_practices')
+    @include('reports.partials.signatures')
 </body>
 </html>

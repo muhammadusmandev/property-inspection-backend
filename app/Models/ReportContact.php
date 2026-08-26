@@ -38,6 +38,7 @@ class ReportContact extends Model
         'can_view' => 'boolean',
         'can_sign' => 'boolean',
         'signed_at' => 'datetime',
+        'signature_token_expires_at' => 'datetime',
     ];
 
     /**
