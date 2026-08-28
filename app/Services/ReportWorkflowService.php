@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\{ Report, ReportChecklistItem, ReportContact };
 use App\Services\Contracts\ReportWorkflowService as ReportWorkflowServiceContract;
-use App\Jobs\GenerateInspectionReport;
+use App\Jobs\{ GenerateInspectionReport, GenerateFinalSignedReport };
 use Illuminate\Auth\Access\AuthorizationException;
 use Storage;
 use Auth;
 use Mail;
 use Str;
+use DB;
 
 class ReportWorkflowService implements ReportWorkflowServiceContract
 {
@@ -147,7 +148,7 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
      */
     public function saveReportSignature(string $token, array $data, ?string $ip = null): Report
     {
-        return \DB::transaction(function () use ($token, $data, $ip) {
+        $result = DB::transaction(function () use ($token, $data, $ip) {
 
             $contact = ReportContact::where('signature_token', $token)
                 ->lockForUpdate()
@@ -227,14 +228,15 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
                 ->where('signature_status', 'signed')
                 ->count();
 
+            $shouldGenerateSignedPdf = false;
+
             if ($signedCount === $totalSigners && $totalSigners > 0) {
 
                 $report->update([
                     'signature_status' => 'completed',
-                    'status' => 'completed',
-                    'workflow_step' => 'completed',
-                    'completed_at' => now(),
                 ]);
+
+                $shouldGenerateSignedPdf = true;
 
             } elseif ($signedCount > 0) {
 
@@ -249,8 +251,17 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
                 ]);
             }
 
-            return $report->fresh();
+            return [
+                'report_id' => $report->id,
+                'should_generate_signed_pdf' => $shouldGenerateSignedPdf,
+            ];
         });
+
+        if ($result['should_generate_signed_pdf']) {
+            GenerateFinalSignedReport::dispatch($result['report_id']);
+        }
+
+        return Report::findOrFail($result['report_id']);
     }
 
     public function sendReport(int $id): Report

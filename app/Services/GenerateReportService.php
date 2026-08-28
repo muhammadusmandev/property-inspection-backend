@@ -45,6 +45,48 @@ class GenerateReportService implements GenerateReportServiceContract
     }
 
     /**
+     * Generate the final signed PDF report.
+     *
+     * Uses the existing report template and signatures partial.
+     *
+     * @param int $report_id
+     * @return string
+     */
+    public function saveSignedPdfReport(int $report_id): string
+    {
+        $report = $this->getReportData($report_id);
+
+        $reportsDirectory = storage_path('app/public/reports');
+
+        if (!file_exists($reportsDirectory)) {
+            mkdir($reportsDirectory, 0755, true);
+        }
+
+        // Deterministic filename makes retries idempotent.
+        $reportPdfName = "{$report->uuid}-signed.pdf";
+
+        $savePath = $reportsDirectory . DIRECTORY_SEPARATOR . $reportPdfName;
+
+        Pdf::view('reports.report_v1', [
+                'report' => $report
+            ])
+            ->headerHtml(view('reports.partials.header')->render())
+            ->footerHtml(view('reports.partials.footer')->render())
+            ->margins(15, 5, 20, 5)
+            ->format('A4')
+            ->withBrowsershot(function (Browsershot $shot) {
+                $shot->setOption('printBackground', true);
+            })
+            ->save($savePath);
+
+        if (!file_exists($savePath) || filesize($savePath) === 0) {
+            throw new \Exception('Failed to generate the final signed PDF.');
+        }
+
+        return 'reports/' . $reportPdfName;
+    }
+
+    /**
      * Get report data.
      *
      * @param int $report_id
@@ -97,7 +139,7 @@ class GenerateReportService implements GenerateReportServiceContract
                         ])->orderBy('id');
                     },
                 ])
-                ->find($report_id);
+                ->findOrFail($report_id);
 
         $report->checklist = $report->checklistItemsWithStatus();
 
