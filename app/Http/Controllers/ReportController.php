@@ -54,7 +54,9 @@ class ReportController extends Controller
     {
         $report = $this->generateReportService->getReportData($report_id);
 
-        return view('reports.report_v1', ['report' => $report]);
+        $includeSignatures = request()->boolean('signatures');
+
+        return view('reports.report_v1', ['report' => $report, 'includeSignatures' => $includeSignatures]);
     }
 
     public function downloadReport($file)

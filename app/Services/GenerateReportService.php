@@ -30,7 +30,8 @@ class GenerateReportService implements GenerateReportServiceContract
         $savePath = $reportsDirectory . DIRECTORY_SEPARATOR . $reportPdfName;
 
         Pdf::view('reports.report_v1', [
-                'report' => $report
+                'report' => $report,
+                'includeSignatures' => false,
             ])
             ->headerHtml(view('reports.partials.header')->render())
             ->footerHtml(view('reports.partials.footer')->render())
@@ -68,7 +69,8 @@ class GenerateReportService implements GenerateReportServiceContract
         $savePath = $reportsDirectory . DIRECTORY_SEPARATOR . $reportPdfName;
 
         Pdf::view('reports.report_v1', [
-                'report' => $report
+                'report' => $report,
+                'includeSignatures' => false,
             ])
             ->headerHtml(view('reports.partials.header')->render())
             ->footerHtml(view('reports.partials.footer')->render())
