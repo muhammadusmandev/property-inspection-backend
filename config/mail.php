@@ -79,11 +79,35 @@ return [
             'transport' => 'array',
         ],
 
+        'smtp2go' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'url' => env('SMTP2GO_URL'),
+            'host' => env('SMTP2GO_HOST'),
+            'port' => env('SMTP2GO_PORT', 587),
+            'username' => env('SMTP2GO_USERNAME'),
+            'password' => env('SMTP2GO_PASSWORD'),
+            'timeout' => 30,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
+        'brevo' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'url' => env('BREVO_URL'),
+            'host' => env('BREVO_HOST'),
+            'port' => env('BREVO_PORT', 587),
+            'username' => env('BREVO_USERNAME'),
+            'password' => env('BREVO_PASSWORD'),
+            'timeout' => 30,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
-                'smtp',
-                'log',
+                'smtp2go',
+                'brevo',
             ],
             'retry_after' => 60,
         ],
