@@ -44,6 +44,8 @@ return [
         'tolerance' => env('STRIPE_WEBHOOK_TOLERANCE', 300),
         ],
     ],
-
+    'email' => [
+        'daily_limit' => env('MAIL_DAILY_LIMIT', 180),
+    ],
 
 ];
