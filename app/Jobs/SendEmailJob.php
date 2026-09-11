@@ -6,6 +6,7 @@ use App\Models\EmailDelivery;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Mail\Mailable;
@@ -14,13 +15,20 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-class SendEmailJob implements ShouldQueue
+class SendEmailJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 0;
 
     public int $timeout = 120;
+
+    public int $uniqueFor = 3600;
+
+    public function uniqueId(): string
+    {
+        return 'email-delivery-' . $this->deliveryId;
+    }
 
     /**
      * Create a new job instance.
