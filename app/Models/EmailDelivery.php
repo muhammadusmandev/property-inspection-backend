@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class EmailDelivery extends Model
 {
     protected $fillable = [
+        'report_contact_id',
         'recipient',
         'purpose',
         'mailable_class',

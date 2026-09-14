@@ -333,8 +333,6 @@ class ReportWorkflowService implements ReportWorkflowServiceContract
         // Send individual signature requests
         foreach ($signingContacts as $contact) {
             try {
-                // Todo: signature logic already implemented somewhere also keep it
-                // at one place and separate in method
                 $token = $contact->signature_token ?: Str::random(64);
 
                 $contact->update([

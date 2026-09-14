@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('email_deliveries', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('report_contact_id')->nullable()->constrained('report_contacts')->nullOnDelete();
             $table->string('recipient');
             $table->string('purpose')->index();
             $table->string('mailable_class');
