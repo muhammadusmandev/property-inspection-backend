@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\EmailDelivery;
+use App\Models\ReportContact;
+use App\Services\EmailDeliveryService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -90,6 +92,19 @@ class SendEmailJob implements ShouldQueue, ShouldBeUnique
                 'last_error' => null,
             ]);
 
+            // Update report delivery status only for report delivery emails.
+            if ($delivery->purpose === 'report_delivery' && $delivery->report_contact_id) {
+                app(EmailDeliveryService::class)
+                    ->updateReportDeliveryStatus($delivery->report_contact_id);
+            }
+
+            if ($delivery->report_contact_id) {
+                ReportContact::where('id', $delivery->report_contact_id)
+                    ->update([
+                        'email_sent_at' => now(),
+                    ]);
+            }
+
             Log::info('Email successfully sent.', [
                 'delivery_id' => $delivery->id,
                 'recipient' => $delivery->recipient,
@@ -169,6 +184,12 @@ class SendEmailJob implements ShouldQueue, ShouldBeUnique
                 'status' => 'failed',
                 'last_error' => $exception->getMessage(),
             ]);
+
+            // Update report delivery status after permanent failure.
+            if ($delivery->purpose === 'report_delivery' && $delivery->report_contact_id) {
+                app(EmailDeliveryService::class)
+                    ->updateReportDeliveryStatus($delivery->report_contact_id);
+            }
         }
 
         Log::critical('Email permanently failed.', [
