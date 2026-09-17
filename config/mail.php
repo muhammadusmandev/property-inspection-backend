@@ -106,8 +106,8 @@ return [
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
-                'smtp2go',
                 'brevo',
+                'smtp2go',
             ],
             'retry_after' => 60,
         ],
