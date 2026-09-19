@@ -103,10 +103,21 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
+        'gmail' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtp',
+            'host' => 'smtp.gmail.com',
+            'port' => 587,
+            'username' => env('GMAIL_USERNAME'),
+            'password' => env('GMAIL_PASSWORD'),
+            'timeout' => 30,
+        ],
+
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
                 'brevo',
+                'gmail',
                 'smtp2go',
             ],
             'retry_after' => 60,
