@@ -7,12 +7,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserRegisterResource extends JsonResource
 {
-    protected string $otp;
-
-    public function __construct($resource, string $otp)
+    public function __construct($resource)
     {
         parent::__construct($resource);
-        $this->otp = $otp;
     }
 
     /**
@@ -23,7 +20,6 @@ class UserRegisterResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'otp' => $this->otp, // Todo: Show in console log until email OTP implmentation
             'user' => [
                 'id' => $this->id,
                 'name' => $this->name,

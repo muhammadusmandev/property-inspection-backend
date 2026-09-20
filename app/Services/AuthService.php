@@ -10,6 +10,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use App\Resources\{ UserLoginResource, UserRegisterResource };
+use App\Services\EmailService;
+use App\Mail\OtpVerificationEmail;
 use App\Policies\AuthPolicy;
 use Carbon\Carbon;
 use App\Models\User;
@@ -18,15 +20,17 @@ class AuthService implements AuthServiceContract
 {
     protected $authRepository;
     protected $otpService;
+    protected $emailService;
 
     /**
      * Inject AuthRepositoryContract via constructor.
      * @param \App\Repositories\Contracts\AuthRepository $authRepository
     */
-    public function __construct(AuthRepositoryContract $authRepository, OtpServiceContract $otpService)
+    public function __construct(AuthRepositoryContract $authRepository, OtpServiceContract $otpService, EmailService $emailService)
     {
         $this->authRepository = $authRepository;
         $this->otpService = $otpService;
+        $this->emailService = $emailService;
     }
 
     /**
@@ -69,7 +73,14 @@ class AuthService implements AuthServiceContract
         $user = $this->authRepository->createUser($userDetails);
         $otp = $this->otpService->generateOTP('email', $user->email); // (identifier, identifier value)
 
-        return new UserRegisterResource($user, $otp);
+        // OTP verification email
+        $this->emailService->send(
+            $user->email,
+            new OtpVerificationEmail($otp, $user->name),
+            'otp_verification'
+        );
+
+        return new UserRegisterResource($user);
     }
 
     /**
