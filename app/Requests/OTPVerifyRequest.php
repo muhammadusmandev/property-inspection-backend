@@ -31,7 +31,7 @@ class OTPVerifyRequest extends FormRequest
                 'required',
                 'digits:6'
             ],
-            'intent' => 'nullable|string|in:registration'
+            'intent' => 'nullable|string|in:registration,reset-password'
         ];
     }
 

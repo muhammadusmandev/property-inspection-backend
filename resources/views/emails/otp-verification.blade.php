@@ -13,13 +13,15 @@
             Hello {{ $name }},
         </h2>
 
-        <p style="color: #555; font-size: 15px;">
-            Thank you for registering with us.
-            Please use the OTP below to verify your email address.
-        </p>
+        @if($intent === 'password_reset')
+            <p style="color: #555; font-size: 15px;">We received a request to reset your password.</p>
+            <p style="color: #555; font-size: 15px;">Use the following OTP to reset your password:</p>
+        @else
+            <p style="color: #555; font-size: 15px;">Thank you for registering with us.</p>
+            <p style="color: #555; font-size: 15px;">Use the following OTP to verify your email address:</p>
+        @endif
 
         <div style="background: #f1f5f9; padding: 20px; text-align: center; border-radius: 8px; margin: 25px 0;">
-
             <h1 style="letter-spacing: 8px; color: #2563eb; margin: 0;">
                 {{ $otp }}
             </h1>
@@ -27,7 +29,7 @@
         </div>
 
         <p style="color: #555;">
-            This OTP will expire in 10 minutes.
+            This OTP will expire in 30 minutes.
         </p>
 
         <p style="color: #777; font-size: 13px;">

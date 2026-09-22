@@ -27,6 +27,7 @@ class OTPResendRequest extends FormRequest
             'identifier' => 'required|string|in:email,phone',
             'email' => 'required_if:identifier,email|email',
             'phone' => 'required_if:identifier,phone|string|phone:AUTO',
+            'intent' => ['sometimes', 'string', 'in:email_verification,password_reset'],
         ];
     }
 

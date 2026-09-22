@@ -78,10 +78,11 @@ class OtpVerificationController extends Controller
             $validData = $request->validated();
             $otp = $this->otpService->resend(
                 $validData['identifier'], 
-                $validData[$validData['identifier']]
+                $validData[$validData['identifier']],
+                $validData['intent'] ?? 'email_verification'
             );
 
-            return $this->successResponse('OTP resend successfully.', ['otp' => $otp]);
+            return $this->successResponse('OTP resend successfully.');
 
         } catch (\Exception $e) {
             $this->logException($e, 'OTP resend API request failed');

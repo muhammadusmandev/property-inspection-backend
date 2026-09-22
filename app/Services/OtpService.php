@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Services\Contracts\OtpService as OtpServiceContract;
+use App\Services\EmailService;
+use App\Mail\OtpVerificationEmail;
 use Illuminate\Support\Facades\Cache;
 use App\Enums\OtpIdentifier;
 use App\Events\RegistrationOtpVerified;
@@ -22,6 +24,13 @@ class OtpService implements OtpServiceContract
      * @var int
      */
     protected const OTP_CACHE_TTL = 30;
+
+    protected EmailService $emailService;
+
+    public function __construct(EmailService $emailService)
+    {
+        $this->emailService = $emailService;
+    }
 
     /**
      * Verify OTP.
@@ -75,11 +84,12 @@ class OtpService implements OtpServiceContract
      *
      * @param string $identifier
      * @param string $identifierValue
+     * @param string $intent
      * @return int $otp
      */
-    public function resend(string $identifier, $identifierValue): int
+    public function resend(string $identifier, $identifierValue, string $intent = 'email_verification'): int
     {
-        return $this->generateOTP($identifier, $identifierValue);
+        return $this->generateOTP($identifier, $identifierValue, $intent);
     }
 
     /**
@@ -87,9 +97,10 @@ class OtpService implements OtpServiceContract
      *
      * @param string $identifier
      * @param string $identifierValue
+     * @param string $intent
      * @return int
      */
-    public function generateOTP(string $identifier, $identifierValue): int
+    public function generateOTP(string $identifier, $identifierValue, string $intent = 'email_verification'): int
     {
         OtpIdentifier::in($identifier);
 
@@ -109,6 +120,19 @@ class OtpService implements OtpServiceContract
         $resendLimiterKey = "otp-resend:$identifierValue";
         
         Cache::put($resendLimiterKey, true, $resendCooldown);
+
+        // Send email OTP
+        if ($identifier === 'email') {
+            $user = User::where('email', $identifierValue)->first();
+
+            if ($user) {
+                $this->emailService->send(
+                    $user->email,
+                    new OtpVerificationEmail((string) $otp, $user->name, $intent),
+                    $intent
+                );
+            }
+        }
 
         return $otp;
     }

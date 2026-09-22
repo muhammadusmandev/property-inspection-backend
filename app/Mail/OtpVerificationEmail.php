@@ -18,6 +18,7 @@ class OtpVerificationEmail extends Mailable
     public function __construct(
         public string $otp,
         public string $name,
+        public string $intent = 'email_verification',
     ) {
         //
     }
@@ -27,8 +28,13 @@ class OtpVerificationEmail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $subject = match ($this->intent) {
+            'password_reset' => 'Password Reset OTP',
+            default => 'Verify Your Email Address',
+        };
+
         return new Envelope(
-            subject: 'Verify Your Email Address',
+            subject: $subject,
         );
     }
 

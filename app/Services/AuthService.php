@@ -71,14 +71,7 @@ class AuthService implements AuthServiceContract
     public function registerUser(array $userDetails): ?UserRegisterResource
     {
         $user = $this->authRepository->createUser($userDetails);
-        $otp = $this->otpService->generateOTP('email', $user->email); // (identifier, identifier value)
-
-        // OTP verification email
-        $this->emailService->send(
-            $user->email,
-            new OtpVerificationEmail($otp, $user->name),
-            'otp_verification'
-        );
+        $otp = $this->otpService->generateOTP('email', $user->email, 'email_verification'); // (identifier, identifier value)
 
         return new UserRegisterResource($user);
     }
