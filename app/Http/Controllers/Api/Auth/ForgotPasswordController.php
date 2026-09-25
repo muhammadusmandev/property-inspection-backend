@@ -8,8 +8,12 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Auth\Access\AuthorizationException;
 use App\Services\Contracts\ForgotPasswordService as ForgotPasswordServiceContract;
 use App\Services\Contracts\OtpService as OtpServiceContract;
-use App\Requests\{RequestForgotPasswordRequest, ResetPasswordRequest};
+use Illuminate\Auth\Events\PasswordReset;
+use App\Requests\{RequestPasswordResetLinkRequest, ResetPasswordRequest, ResetPasswordViaLinkRequest};
 use App\Traits\{ Loggable, ApiJsonResponse };
+use Hash;
+use Str;
+
 
 class ForgotPasswordController extends Controller
 {
@@ -34,39 +38,32 @@ class ForgotPasswordController extends Controller
 
     /**
      * Handle forgot password request.
-     * @param \App\Http\Requests\RequestForgotPasswordRequest  $request
+     * @param \App\Http\Requests\RequestPasswordResetLinkRequest  $request
      *
      * @return \Illuminate\Http\JsonResponse
      * 
      * @throws \Exception unexpected error
      */
-    public function request(RequestForgotPasswordRequest $request): JsonResponse
+    public function request(RequestPasswordResetLinkRequest $request): JsonResponse
     {
         try {
             $validData = $request->validated();
-            $otp = $this->otpService->generateOTP(
-                'email', 
-                $validData['email']
-            );
 
-            $enableEmailResetLink = false;  // true if want to send email with reset link
+            $status = Password::sendResetLink(['email' => $validData['email']]);
 
-            if($enableEmailResetLink){
-                $status = Password::sendResetLink(['email' => $validData['email']]);
-
-                if($status !== Password::RESET_LINK_SENT){
-                    // status will be 1. Password::INVALID_USER 2. Password::RESET_THROTTLED
-                    return $this->errorResponse(__('validationMessages.something_went_wrong'), [
-                        'error' => __($status)
-                    ], 400);
-                }
-
-                $responseMsg = __('validationMessages.reset_link_sent_successfully');
+            if($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER){
+                return $this->successResponse(__('validationMessages.reset_link_sent_successfully') ?? 'Sent successfully');
             }
 
-            return $this->successResponse($responseMsg ?? __('validationMessages.otp_sent_successfully'), [
-                'otp' => $otp
-            ]);
+            if ($status === Password::RESET_THROTTLED) {
+                return $this->errorResponse('Please wait before requesting another reset link.',
+                    ['error' => __($status)
+                ], 429);
+            }
+
+            return $this->errorResponse(__('validationMessages.something_went_wrong'), [
+                'error' => __($status)
+            ], 400);
 
         } catch (\Exception $e) {
             $this->logException($e, __('validationMessages.forget_password_api_failed'));
@@ -111,6 +108,53 @@ class ForgotPasswordController extends Controller
                 'error' => $e->getMessage()
             ], 500);
             
+        }
+    }
+
+    /**
+     * Handle reset password.
+     * @param \App\Http\Requests\ResetPasswordViaLinkRequest $request
+     *
+     * @return \Illuminate\Http\JsonResponse
+     * 
+     * @throws \Exception unexpected error
+     */
+    public function resetPasswordViaLink(ResetPasswordViaLinkRequest $request): JsonResponse
+    {
+        try {
+            $validData = $request->validated();
+
+            $status = Password::reset(
+                [
+                    'email' => $validData['email'],
+                    'token' => $validData['token'],
+                    'password' => $validData['password'],
+                    'password_confirmation' => $validData['password_confirmation'],
+                ],
+                function ($user, string $password) {
+                    $user->forceFill([
+                        'password' => Hash::make($password),
+                        'remember_token' => Str::random(60),
+                    ])->save();
+
+                    event(new PasswordReset($user));
+                }
+            );
+
+            if ($status === Password::PASSWORD_RESET) {
+                return $this->successResponse(__('validationMessages.passwsord_change_successfully'));
+            }
+
+            return $this->errorResponse('Invalid or expired password reset link.', [
+                'error' => __($status)
+            ], 422);
+
+        } catch (\Exception $e) {
+            $this->logException($e, 'Password reset via link failed');
+
+            return $this->errorResponse(__('validationMessages.something_went_wrong'),[
+                'error' => 'Unable to reset password.'
+            ], 500);
         }
     }
 }

@@ -38,8 +38,9 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('forgot-password')->group(function () {
-        Route::post('/request', [ForgotPasswordController::class, 'request'])->name('forgot_password.request');
+        Route::post('/request-link', [ForgotPasswordController::class, 'request'])->name('forgot_password.request_link');
         Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('forgot_password.reset_password');
+        Route::post('/reset-password-via-link', [ForgotPasswordController::class, 'resetPasswordViaLink'])->name('forgot_password.reset_password_via_link');
     });
 
     Route::get('countries/list', [CountryController::class, 'index'])->name('countries.list');
