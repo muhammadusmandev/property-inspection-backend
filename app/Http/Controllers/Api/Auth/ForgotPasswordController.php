@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Auth\Access\AuthorizationException;
 use App\Services\Contracts\ForgotPasswordService as ForgotPasswordServiceContract;
 use App\Services\Contracts\OtpService as OtpServiceContract;
+use App\Services\EmailService;
+use App\Mail\PasswordResetLinkEmail;
+use App\Models\User;
+use Illuminate\Auth\Passwords\ThrottleException;
 use Illuminate\Auth\Events\PasswordReset;
 use App\Requests\{RequestPasswordResetLinkRequest, ResetPasswordRequest, ResetPasswordViaLinkRequest};
 use App\Traits\{ Loggable, ApiJsonResponse };
@@ -21,19 +25,23 @@ class ForgotPasswordController extends Controller
 
     protected $forgotPasswordService;
     protected $otpService;
+    protected $emailService;
 
     /**
      * Inject ForgotPasswordServiceContract, OtpServiceContract via constructor.
      * @param \App\Services\Contracts\ForgotPasswordService $forgotPasswordService
      * @param \App\Services\Contracts\OtpServiceContract $otpService
+     * @param \App\Services\Contracts\EmailService $emailService
     */
     public function __construct(
         ForgotPasswordServiceContract $forgotPasswordService, 
-        OtpServiceContract $otpService
+        OtpServiceContract $otpService,
+        EmailService $emailService
     )
     {
         $this->forgotPasswordService = $forgotPasswordService;
         $this->otpService = $otpService;
+        $this->emailService = $emailService;
     }
 
     /**
@@ -49,29 +57,39 @@ class ForgotPasswordController extends Controller
         try {
             $validData = $request->validated();
 
-            $status = Password::sendResetLink(['email' => $validData['email']]);
+            $email = $validData['email'];
 
-            if($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER){
-                return $this->successResponse(__('validationMessages.reset_link_sent_successfully') ?? 'Sent successfully');
+            $user = Password::broker()->getUser([
+                'email' => $email
+            ]);
+
+            if (!$user) {
+                return $this->successResponse('If your email is registered, you will receive a password reset link shortly.');
             }
 
-            if ($status === Password::RESET_THROTTLED) {
-                return $this->errorResponse('Please wait before requesting another reset link.',
-                    ['error' => __($status)
-                ], 429);
-            }
+            $token = Password::broker()->createToken($user);
 
-            return $this->errorResponse(__('validationMessages.something_went_wrong'), [
-                'error' => __($status)
-            ], 400);
+            // Queue email using your existing EmailService.
+            $this->emailService->send(
+                $user->email,
+                new PasswordResetLinkEmail($user, $token),
+                'password_reset'
+            );
+
+            return $this->successResponse(__('validationMessages.reset_link_sent_successfully') ?? 'Sent successfully');
+
+        } catch (ThrottleException $e) {
+            return $this->errorResponse(
+                'Please wait before requesting another password reset link.', [
+                'error' => 'reset_link_throttled'
+            ], 429);
 
         } catch (\Exception $e) {
             $this->logException($e, __('validationMessages.forget_password_api_failed'));
 
             return $this->errorResponse(__('validationMessages.something_went_wrong'), [
                 'error' => $e->getMessage()
-            ], 500);
-            
+            ], 500); 
         }
     }
 
