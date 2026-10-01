@@ -70,7 +70,7 @@ class GenerateReportService implements GenerateReportServiceContract
 
         Pdf::view('reports.report_v1', [
                 'report' => $report,
-                'includeSignatures' => false,
+                'includeSignatures' => true,
             ])
             ->headerHtml(view('reports.partials.header')->render())
             ->footerHtml(view('reports.partials.footer')->render())
