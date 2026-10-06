@@ -20,12 +20,16 @@ class StorePropertyRequest extends FormRequest
             'client_id'   => 'nullable|exists:users,id',
             'name'        => 'required|string|max:255',
             'address'     => 'nullable|string',
-            'address_2'     => 'nullable|string',
+            'address_2'   => 'nullable|string',
             'city'        => 'nullable|string|max:100',
             'state'       => 'nullable|string|max:100',
             'country'     => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:20',
-            'type'        => 'required|in:residential,commercial',
+            'type'        => 'required|in:residential,commercial,multifamily,industrial,mixed_use,agricultural,hospitality,healthcare,educational,institutional,vacant_land,other',
+            'sub_type'    => 'nullable|string|max:100',
+            'active'      => 'boolean',
+            'reference'   => 'nullable|string|max:100',
+            'notes'       => 'nullable|string|max:500',
         ];
     }
 

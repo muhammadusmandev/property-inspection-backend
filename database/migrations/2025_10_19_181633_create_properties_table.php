@@ -22,7 +22,22 @@ return new class extends Migration
             $table->string('state')->nullable();
             $table->string('country')->nullable();
             $table->string('postal_code')->nullable();
-            $table->enum('type', ['residential', 'commercial'])->default('residential');
+            $table->enum('type', [
+                'residential',
+                'commercial',
+                'multifamily',
+                'industrial',
+                'mixed_use',
+                'agricultural',
+                'hospitality',
+                'healthcare',
+                'educational',
+                'institutional',
+                'vacant_land',
+                'other',
+            ])->default('residential');
+
+            $table->string('sub_type')->nullable();
             $table->text('notes')->nullable();
             $table->string('reference')->nullable();
             $table->string('description')->nullable();

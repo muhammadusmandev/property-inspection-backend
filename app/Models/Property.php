@@ -18,6 +18,7 @@ class Property extends Model
         'country',
         'postal_code',
         'type',
+        'sub_type',
         'active',
         'notes',
         'description',
