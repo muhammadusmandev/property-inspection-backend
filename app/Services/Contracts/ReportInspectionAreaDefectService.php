@@ -11,9 +11,9 @@ interface ReportInspectionAreaDefectService
      * Add report inspection area defect.
      *
      * @param array $data
-     * @return \App\Models\ReportDefect
+     * @return \App\Resources\InspectionAreaDefectResource
      */
-    public function addInspectionAreaDefect(array $data): ReportDefect;
+    public function addInspectionAreaDefect(array $data): InspectionAreaDefectResource;
 
     /**
      * Show report inspection area defect.
@@ -28,9 +28,9 @@ interface ReportInspectionAreaDefectService
      *
      * @param int $id
      * @param array $data
-     * @return \App\Models\ReportDefect
+     * @return \App\Resources\InspectionAreaDefectResource
      */
-    public function updateInspectionAreaDefect(int $id, array $data): ReportDefect;
+    public function updateInspectionAreaDefect(int $id, array $data): InspectionAreaDefectResource;
 
     /**
      * Delete report inspection area defect.

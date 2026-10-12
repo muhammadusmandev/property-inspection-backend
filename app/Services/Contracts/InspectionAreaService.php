@@ -28,9 +28,9 @@ interface InspectionAreaService
      * Add inspection area.
      *
      * @param array $data
-     * @return \App\Models\InspectionArea
+     * @return \App\Resources\InspectionAreaResource
      */
-    public function addInspectionArea(array $data): InspectionArea;
+    public function addInspectionArea(array $data): InspectionAreaResource;
 
     /**
      * Show inspection area.
@@ -45,9 +45,9 @@ interface InspectionAreaService
      *
      * @param int $id
      * @param array $data
-     * @return InspectionArea
+     * @return InspectionAreaResource
      */
-    public function updateInspectionArea(int $id, array $data): InspectionArea;
+    public function updateInspectionArea(int $id, array $data): InspectionAreaResource;
 
     /**
      * Delete inspection area.

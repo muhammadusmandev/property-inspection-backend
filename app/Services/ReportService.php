@@ -55,7 +55,7 @@ class ReportService implements ReportServiceContract
         return ReportResource::collection($reports);
     }
 
-    public function createReport(array $data): Report
+    public function createReport(array $data): ReportResource
     {
         DB::beginTransaction();
 
@@ -99,7 +99,7 @@ class ReportService implements ReportServiceContract
             $report->update();
 
             DB::commit();
-            return $report;
+            return new ReportResource($report);
 
         } catch (\Exception $e) {
             DB::rollBack();

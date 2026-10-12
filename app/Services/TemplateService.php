@@ -25,7 +25,7 @@ class TemplateService implements TemplateServiceContract
         return $this->templateRepository->getAllForUser(Auth::id());
     }
 
-    public function createTemplate(array $data): Template
+    public function createTemplate(array $data): TemplateResource
     {
         return DB::transaction(function () use ($data) {
             $data['inspector_id'] = Auth::id();
@@ -38,7 +38,7 @@ class TemplateService implements TemplateServiceContract
                 ]);
             }
 
-            return $template;
+            return new TemplateResource($template->load('areas'));
         });
     }
 
@@ -51,7 +51,7 @@ class TemplateService implements TemplateServiceContract
         return new TemplateResource($template);
     }
 
-    public function updateTemplate(int $id, array $data): Template
+    public function updateTemplate(int $id, array $data): TemplateResource
     {
         $template = $this->templateRepository->findById($id);
         if (!$template) {
@@ -67,7 +67,7 @@ class TemplateService implements TemplateServiceContract
 
             $template->areas()->sync($data['areas']);
 
-            return $template;
+            return new TemplateResource($template->fresh()->load('areas'));
         });
     }
 

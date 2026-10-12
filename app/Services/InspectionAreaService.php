@@ -49,12 +49,12 @@ class InspectionAreaService implements InspectionAreaServiceContract
      * Add inspection area.
      *
      * @param array $data
-     * @return \App\Models\InspectionArea
+     * @return \App\Resources\InspectionAreaResource
      */
 
-    public function addInspectionArea(array $data): InspectionArea
+    public function addInspectionArea(array $data): InspectionAreaResource
     {
-        return $this->inspectionAreaRepository->addInspectionArea($data);
+        return new InspectionAreaResource($this->inspectionAreaRepository->addInspectionArea($data));
     }
 
     /**
@@ -77,9 +77,9 @@ class InspectionAreaService implements InspectionAreaServiceContract
      *
      * @param int $id
      * @param array $data
-     * @return InspectionArea
+     * @return InspectionAreaResource
      */
-    public function updateInspectionArea(int $id, array $data): InspectionArea
+    public function updateInspectionArea(int $id, array $data): InspectionAreaResource
     {
         $area = $this->inspectionAreaRepository->findById($id);
         if (!$area) {
@@ -95,7 +95,7 @@ class InspectionAreaService implements InspectionAreaServiceContract
             
             $area->items()->sync($data['items']);
 
-            return $area;
+            return new InspectionAreaResource($area->fresh()->load('items'));
         });
     }
 

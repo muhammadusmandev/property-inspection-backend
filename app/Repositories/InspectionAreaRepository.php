@@ -85,7 +85,7 @@ class InspectionAreaRepository implements \App\Repositories\Contracts\Inspection
             ]);
         }
 
-        return $area;
+        return $area->load('items');
     }
 
     /**

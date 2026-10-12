@@ -25,9 +25,9 @@ class ReportInspectionAreaDefectService implements ReportInspectionAreaDefectSer
      * Add report inspection area defect.
      *
      * @param array $data
-     * @return \App\Models\ReportDefect
+     * @return \App\Resources\InspectionAreaDefectResource
      */
-    public function addInspectionAreaDefect(array $data): ReportDefect
+    public function addInspectionAreaDefect(array $data): InspectionAreaDefectResource
     {
         DB::beginTransaction();
 
@@ -81,7 +81,7 @@ class ReportInspectionAreaDefectService implements ReportInspectionAreaDefectSer
 
             DB::commit();
 
-            return $defect;
+            return new InspectionAreaDefectResource($defect);
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -110,9 +110,9 @@ class ReportInspectionAreaDefectService implements ReportInspectionAreaDefectSer
      *
      * @param int $id
      * @param array $data
-     * @return \App\Models\ReportDefect
+     * @return \App\Resources\InspectionAreaDefectResource
      */
-    public function updateInspectionAreaDefect(int $id, array $data): ReportDefect
+    public function updateInspectionAreaDefect(int $id, array $data): InspectionAreaDefectResource
     {
         $defect = $this->reportInspectionAreaDefectRepository->findById($id);
 
@@ -176,7 +176,7 @@ class ReportInspectionAreaDefectService implements ReportInspectionAreaDefectSer
 
             DB::commit();
 
-            return $defect;
+            return new InspectionAreaDefectResource($defect);
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
