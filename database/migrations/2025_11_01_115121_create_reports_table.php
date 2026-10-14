@@ -17,7 +17,32 @@ return new class extends Migration {
             $table->foreignId('template_id')->nullable()->constrained('templates')->nullOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('title')->nullable();
-            $table->enum('type', ['check-in', 'check-out', 'inventory', 'inspection']);
+            $table->enum('type', [
+                'inspection',
+                'check-in',
+                'inventory',
+                're-inspection',
+                'check-out',
+                'property-damage-report',
+                'property-showing-report',
+                'commercial-property-inspection',
+                'general-home-inspection',
+                'pre-purchase-inspection',
+                'pre-listing-inspection',
+                'final-walkthrough',
+                'buyer-walkthrough',
+                'listing-condition-report',
+                'new-construction-inspection',
+                'pre-drywall-inspection',
+                'phase-inspection',
+                '11-month-warranty-inspection',
+                'roof-inspection',
+                'foundation-inspection',
+                'termite-wdo-inspection',
+                'sewer-scope-inspection',
+                'radon-testing',
+                'mold-inspection',
+            ]);
             $table->enum('status', ['draft', 'in_progress', 'waiting_for_signature', 'completed'])->default('draft');
             $table->date('report_date');
             $table->text('notes')->nullable();

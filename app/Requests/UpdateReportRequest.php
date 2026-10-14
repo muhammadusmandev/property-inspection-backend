@@ -2,6 +2,8 @@
 
 namespace App\Requests;
 
+use App\Enums\InspectionType;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -28,7 +30,7 @@ class UpdateReportRequest extends FormRequest
             'notes' => 'nullable|string',
             'property_id' => 'required|integer|exists:properties,id',
             'template_id' => 'required|integer|exists:templates,id',
-            'type' => 'required|in:check-in,check-out,inventory,inspection',
+            'type' => ['required', Rule::enum(InspectionType::class)],
             'report_date' => 'required|date',
             'areas' => 'nullable|array',
             'areas.*.id' => 'nullable|exists:report_inspection_areas,id',

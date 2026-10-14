@@ -2,6 +2,8 @@
 
 namespace App\Requests;
 
+use App\Enums\InspectionType;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Contracts\Validation\Validator;
@@ -28,7 +30,7 @@ class StoreReportRequest extends FormRequest
             'property_id' => 'required|integer|exists:properties,id',
             'template_id' => 'required|integer|exists:templates,id',
             'report_date' => 'required|date',
-            'type' => 'required|in:check-in,check-out,inventory,inspection',
+            'type' => ['required', Rule::enum(InspectionType::class)],
         ];
     }
 
