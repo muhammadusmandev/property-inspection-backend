@@ -31,6 +31,16 @@ class StoreReportRequest extends FormRequest
             'template_id' => 'required|integer|exists:templates,id',
             'report_date' => 'required|date',
             'type' => ['required', Rule::enum(InspectionType::class)],
+            'occupancy_status' => [
+                'nullable',
+                Rule::in(['vacant', 'owner-occupied', 'tenant-occupied', 'under-construction', 'unknown']),
+            ],
+            'access_instructions' => 'nullable|string|max:5000',
+            'key_location' => 'nullable|string|max:255',
+            'key_return_instructions' => 'nullable|string|max:5000',
+            'scheduled_date' => 'nullable|date',
+            'scheduled_time' => 'nullable|date_format:H:i',
+            'special_instructions' => 'nullable|string|max:5000',
         ];
     }
 
