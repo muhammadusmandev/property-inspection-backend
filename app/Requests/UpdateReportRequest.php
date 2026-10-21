@@ -27,28 +27,20 @@ class UpdateReportRequest extends FormRequest
     {
         return [
             'title' => 'required|string',
-            'notes' => 'nullable|string',
             'property_id' => 'required|integer|exists:properties,id',
-            'template_id' => 'required|integer|exists:templates,id',
             'type' => ['required', Rule::enum(InspectionType::class)],
             'report_date' => 'required|date',
-            'areas' => 'nullable|array',
-            'areas.*.id' => 'nullable|exists:report_inspection_areas,id',
-            'areas.*.name' => 'required|string',
-            'areas.*.condition' => 'required|in:excellent,good,fair,poor,unacceptable',
-            'areas.*.cleanliness' => 'required|in:excellent,good,fair,poor,unacceptable',
-            'areas.*.description' => 'nullable|string',
-
-            'areas.*.items' => 'nullable|array',
-            'areas.*.items.*.name' => 'nullable|string',
-            'areas.*.items.*.condition' => 'required_with:areas.*.items.*.name|nullable|in:excellent,good,fair,poor,unacceptable',
-            'areas.*.items.*.cleanliness' => 'required_with:areas.*.items.*.name|nullable|in:excellent,good,fair,poor,unacceptable',
-            'areas.*.items.*.description' => 'nullable|string',
-
-            'areas.*.areaDefects' => 'nullable|array',
-            'areas.*.areaDefects.*.id' => 'nullable|exists:report_defects,id',
-            'areas.*.areaDefects.*.category' => 'required|in:none,cleaning,maintenance',
-            'areas.*.areaDefects.*.description' => 'nullable|string',
+            'type' => ['required', Rule::enum(InspectionType::class)],
+            'occupancy_status' => [
+                'nullable',
+                Rule::in(['vacant', 'owner-occupied', 'tenant-occupied', 'under-construction', 'unknown']),
+            ],
+            'access_instructions' => 'nullable|string|max:5000',
+            'key_location' => 'nullable|string|max:255',
+            'key_return_instructions' => 'nullable|string|max:5000',
+            'scheduled_date' => 'nullable|date',
+            'scheduled_time' => 'nullable|date_format:H:i',
+            'special_instructions' => 'nullable|string|max:5000',
         ];
     }
 

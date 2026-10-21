@@ -152,77 +152,17 @@ class ReportService implements ReportServiceContract
             $report->update([
                 "title" => $data['title'],
                 "property_id" => $data['property_id'],
-                "template_id" => $data['template_id'],
                 "type" => $data['type'],
-                "report_date" => $data['report_date']
+                "report_date" => $data['report_date'],
+                "occupancy_status" => $data['occupancy_status'] ?? null,
+                "access_instructions" => $data['access_instructions'] ?? null,
+                "key_location" => $data['key_location'] ?? null,
+                "key_return_instructions" => $data['key_return_instructions'] ?? null,
+                "scheduled_date" => $data['scheduled_date'] ?? null,
+                "scheduled_time" => $data['scheduled_time'] ?? null,
+                "special_instructions" => $data['special_instructions'] ?? null,
             ]);
-            $areaIds = [];
-
-            foreach ($data['areas'] as $areaKey => $areaData) {
-
-                $area = $report->areas()->updateOrCreate(
-                    ['id' => $areaData['id'] ?? null],
-                    [
-                        'name' => $areaData['name'],
-                        'condition' => $areaData['condition'] ?? null,
-                        'cleanliness' => $areaData['cleanliness'] ?? null,
-                        'description' => $areaData['description'] ?? null,
-                        'order' => $areaKey ?? null,
-                    ]
-                );
-
-                $areaIds[] = $area->id;
-
-                if (request()->hasFile("areas.$areaKey.media")) {
-                    $this->saveMedia($area, request()->file("areas.$areaKey.media"));
-                }
-
-                $itemIds = [];
-                foreach ($areaData['items'] as $itemKey => $itemData) {
-
-                    $item = $area->items()->updateOrCreate(
-                        ['id' => $itemData['id'] ?? null],
-                        [
-                            'name' => $itemData['name'],
-                            'description' => $itemData['description'] ?? null,
-                            'condition' => $itemData['condition'] ?? null,
-                            'cleanliness' => $itemData['cleanliness'] ?? null,
-                            'order' => $itemKey ?? null,
-                        ]
-                    );
-
-                    $itemIds[] = $item->id;
-
-                    if (request()->hasFile("areas.$itemKey.items.$itemKey.media")) {
-                        $this->saveMedia($item, request()->file("areas.$itemKey.items.$itemKey.media"));
-                    }
-                }
-
-                $area->items()->whereNotIn('id', $itemIds)->delete();
-
-                $defectIds = [];
-                foreach ($areaData['areaDefects'] ?? [] as $defectKey => $defectData) {
-
-                    $defect = $area->defects()->updateOrCreate(
-                        ['id' => $defectData['id'] ?? null],
-                        [
-                            'category' => $defectData['category'],
-                            'description' => $defectData['description'] ?? null,
-                        ]
-                    );
-
-                    $defectIds[] = $defect->id;
-
-                    if (request()->hasFile("areas.$defectKey.defects.$defectKey.media")) {
-                        $this->saveMedia($defect, request()->file("areas.$defectKey.defects.$defectKey.media"));
-                    }
-                }
-                $area->defects()->whereNotIn('id', $defectIds)->delete();
-            }
-            $report->areas()->whereNotIn('id', $areaIds)->delete();
-
-
-
+                
             DB::commit();
             return $report;
 
